@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bellas Sorpresas · Gestor de Productos</title>
+  <style>
+    :root {
+      --bg: #f9f3f6;
+      --surface: rgba(255,255,255,0.82);
+      --surface-strong: #fff;
+      --border: #ead9e1;
+      --text: #5b3144;
+      --muted: #8f6a7b;
+      --brand: #d77e9d;
+      --brand-strong: #c86488;
+      --brand-soft: #f7dbe6;
+      --accent: #b98cda;
+      --accent-soft: #eedff8;
+      --success: #3ea76a;
+      --warning: #efb56f;
+      --shadow: 0 18px 45px rgba(166, 110, 136, 0.12);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, #ffeef5 0%, rgba(255,238,245,0.15) 34%, transparent 35%),
+        linear-gradient(180deg, #fff8fb 0%, #f8eff4 100%);
+    }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+    .sidebar {
+      background: linear-gradient(180deg, #fff7fa 0%, #f5e7ee 100%);
+      border-right: 1px solid var(--border);
+      padding: 28px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      left: -80px;
+      bottom: -90px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(215,126,157,.18), rgba(215,126,157,0));
+      border-radius: 50%;
+    }
+    .brand-card {
+      background: rgba(255,255,255,.7);
+      border: 1px solid #f1d8e4;
+      border-radius: 30px;
+      padding: 26px 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .logo-ribbon {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .brand-card h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.05;
+      color: #b85d7c;
+    }
+    .brand-card small {
+      display: block;
+      margin-top: 10px;
+      letter-spacing: .18em;
+      font-size: 11px;
+      color: #aa7f91;
+    }
+    .tenant-scope {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin: 22px 0 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .scope-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+    .nav-group-title {
+      color: #9a7384;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      margin: 16px 0 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav a.active {
+      background: linear-gradient(90deg, #dd8aa8, #cf7193);
+      color: white;
+      box-shadow: 0 12px 25px rgba(208, 113, 147, .28);
+    }
+    .nav .badge {
+      margin-left: auto;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.38);
+    }
+    .icon {
+      width: 24px;
+      text-align: center;
+      opacity: .9;
+    }
+    .main {
+      padding: 18px;
+    }
+    .topbar {
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(234,217,225,.8);
+      backdrop-filter: blur(18px);
+      border-radius: 24px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 14px; }
+    .dz-brand { display: flex; align-items: center; gap: 12px; }
+    .dz-monogram {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, #f5d6e3, #fff);
+      display: grid; place-items: center; font-weight: 900; color: #ba6483; font-size: 24px;
+      border: 1px solid #edd3df;
+    }
+    .dz-brand h2 { margin: 0; font-size: 17px; }
+    .dz-brand small { color: var(--muted); display: block; margin-top: 2px; }
+    .pill {
+      border-radius: 999px;
+      border: 1px solid #edd4df;
+      background: linear-gradient(180deg, #fff, #fdf4f8);
+      padding: 12px 16px;
+      font-weight: 700;
+      color: #b05c7a;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 14px; border: 1px solid #ead7e2; background: white;
+      display: grid; place-items: center; color: #ad6a83; font-weight: 700;
+    }
+    .profile {
+      display: flex; align-items: center; gap: 12px; padding-left: 10px; border-left: 1px solid #eddbe4;
+    }
+    .avatar { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #d77e9d, #f0bfd0); color: white; display:grid; place-items:center; font-weight: 800; }
+    .profile strong { display:block; }
+    .profile small { color: var(--muted); }
+    .hero {
+      background: linear-gradient(120deg, rgba(255,255,255,.9) 0%, rgba(255,248,252,.94) 55%, rgba(255,237,244,.88) 100%);
+      border: 1px solid #ecdbe3;
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.3fr .9fr;
+      gap: 20px;
+    }
+    .breadcrumb { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .hero h3 { font-size: 52px; line-height: 1; margin: 0 0 10px; color: #6a3349; }
+    .hero p { margin: 0; font-size: 19px; color: #825e6d; max-width: 760px; }
+    .hero-art {
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fff6fa, #f8dceb);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+    }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 70% 20%, rgba(214,126,157,.22), transparent 35%), radial-gradient(circle at 20% 85%, rgba(185,140,218,.18), transparent 34%);
+    }
+    .gift-card {
+      position: relative;
+      z-index: 1;
+      width: 78%;
+      aspect-ratio: 1.3/1;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #fff, #f8e9f0);
+      display:flex; align-items:center; justify-content:center; flex-direction:column;
+      color:#c46a8b;
+      border:1px solid #efcfdd;
+      box-shadow: 0 18px 35px rgba(204,123,152,.18);
+    }
+    .gift-card .gift { font-size: 72px; }
+    .gift-card span { font-weight: 800; font-size: 20px; }
+    .content-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 18px; }
+    .cards { display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: rgba(255,255,255,.88);
+      border: 1px solid #ecd8e1;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .metric-title { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .metric-value { font-size: 44px; font-weight: 800; margin: 10px 0 8px; color: #603548; }
+    .metric-foot { font-size: 13px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+    .trend { color: var(--success); background:#ecf8f0; padding:6px 10px; border-radius:999px; font-weight:700; }
+    .tool-panel {
+      background: rgba(255,255,255,.92);
+      border: 1px solid #ecd8e1;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-image {
+      height: 180px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff6fa, #efcade);
+      display:grid; place-items:center;
+      font-size: 78px;
+      margin-bottom: 16px;
+      border: 1px solid #f0d6e1;
+    }
+    .tool-panel h4 { font-size: 34px; line-height:1.05; margin: 0 0 10px; color:#5f3447; }
+    .tool-panel p { color: var(--muted); font-size: 16px; margin-bottom: 18px; }
+    .quick-link {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px 0;
+      border-top: 1px solid #f0dde6;
+      color: #744357;
+      font-weight: 700;
+    }
+    .controls {
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      padding: 18px;
+    }
+    .control-left, .control-right { display:flex; gap: 12px; align-items:center; flex-wrap:wrap; }
+    input[type="search"], select {
+      border: 1px solid #e6d2dd;
+      background: white;
+      border-radius: 14px;
+      height: 48px;
+      padding: 0 16px;
+      font-size: 15px;
+      color: var(--text);
+      min-width: 220px;
+    }
+    input[type="search"] { min-width: 320px; }
+    .chip {
+      border: 1px solid #e8d7df;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: white;
+      font-weight: 700;
+      color: #87576d;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--brand-soft); color: #b04f74; border-color: #efc7d8; }
+    .button {
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--brand-strong), var(--brand));
+      color: white;
+      height: 48px;
+      padding: 0 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 25px rgba(207,113,147,.25);
+    }
+    .segment { display:none; }
+    .segment.active { display:block; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 16px 18px; text-align: left; }
+    thead th { color: #8b6476; font-size: 14px; border-bottom: 1px solid #efdee6; }
+    tbody td { border-bottom: 1px solid #f1e3ea; font-size: 15px; }
+    tbody tr:hover { background: #fffafd; }
+    .status {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; font-weight:700; font-size:13px;
+    }
+    .status .dot { width:8px; height:8px; border-radius:50%; }
+    .active-status { background:#edf8f1; color:#36895a; }
+    .active-status .dot { background:#36a162; }
+    .draft-status { background:#f3ecfb; color:#7b58a3; }
+    .draft-status .dot { background:#a77ecf; }
+    .archived-status { background:#f1f1f3; color:#7f8085; }
+    .archived-status .dot { background:#90949b; }
+    .table-footer {
+      display:flex; align-items:center; justify-content:space-between; gap:14px; padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .pager { display:flex; align-items:center; gap:10px; }
+    .page {
+      width: 38px; height:38px; border-radius:12px; border:1px solid #ead7e0; background:white; display:grid; place-items:center; font-weight:700;
+    }
+    .page.current { background: var(--brand); color:white; border-color: var(--brand); }
+    .section-head { display:flex; align-items:center; justify-content:space-between; padding: 18px 18px 0; }
+    .section-head h5 { margin:0; font-size:28px; }
+    .section-head p { margin:6px 0 0; color:var(--muted); }
+    .product-thumb {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #fff4f8, #f7dce8);
+      display:grid; place-items:center;
+      font-size: 22px;
+      border:1px solid #efd6e1;
+    }
+    .aside-note {
+      margin-top: 16px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #fff7fb, #f7ebf3); border: 1px solid #eed9e3;
+      color: #845f70; font-size: 14px;
+    }
+    .mobile-menu {
+      display:none;
+      border:none;background:#fff;border:1px solid #e8d4de;color:#b15e7e;padding:10px 14px;border-radius:14px;font-weight:700;
+    }
+    @media (max-width: 1300px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display:none; }
+      .sidebar.open { display:block; }
+      .hero { grid-template-columns: 1fr; }
+      .mobile-menu { display:inline-flex; }
+      .topbar { flex-wrap: wrap; gap: 14px; }
+      .top-left, .top-right { flex-wrap: wrap; }
+    }
+    @media (max-width: 720px) {
+      .cards { grid-template-columns: 1fr; }
+      input[type="search"] { min-width: 100%; }
+      .control-left, .control-right { width: 100%; }
+      .table-wrap { overflow:auto; }
+      .hero h3 { font-size: 38px; }
+      .section-head { flex-direction: column; align-items: start; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-card">
+      <div class="logo-ribbon">🎀</div>
+      <h1>Bellas<br>Sorpresas</h1>
+      <small>REGALOS CON ENCANTO</small>
+    </div>
+    <div class="tenant-scope">Ámbito de demostración</div>
+    <select class="scope-select">
+      <option>Gestor de productos</option>
+    </select>
+    <div class="nav-group-title">Módulos habilitados</div>
+    <nav class="nav">
+      <a href="#" data-section="categories" class="active"><span class="icon">🏷️</span> Categorías <span class="badge">HU-007</span></a>
+      <a href="#" data-section="products"><span class="icon">📦</span> Productos <span class="badge">HU-008/009</span></a>
+    </nav>
+    <div class="aside-note">
+      Perfil simulado: <strong>Gestor de productos</strong>. Solo puede administrar categorías y productos simples dentro del Backoffice.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="mobile-menu" id="menuToggle">☰ Menú</button>
+        <div class="dz-brand">
+          <div class="dz-monogram">DZ</div>
+          <div>
+            <h2>Negocios · CommerceCore</h2>
+            <small>Backoffice ERP Multi-tenant</small>
+          </div>
+        </div>
+        <div class="pill">🏬 Bellas Sorpresas ▾</div>
+        <div class="pill">🎨 Tema por tenant</div>
+      </div>
+      <div class="top-right">
+        <div class="icon-btn">🔔</div>
+        <div class="icon-btn">?</div>
+        <div class="profile">
+          <div class="avatar">BS</div>
+          <div>
+            <strong>Bellas Sorpresas</strong>
+            <small>Gestor de productos</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="breadcrumb">Inicio / Catálogo / Gestión</div>
+        <h3>Catálogo encantador</h3>
+        <p>Prototipo de alta fidelidad para el perfil <strong>Gestor de productos</strong>. El usuario puede administrar categorías y productos simples con una experiencia visual personalizada por tenant.</p>
+      </div>
+      <div class="hero-art">
+        <div class="gift-card">
+          <div class="gift">🎁</div>
+          <span>Bellas Sorpresas</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="stack">
+        <div class="cards">
+          <div class="card"><div class="metric-title">Categorías activas</div><div class="metric-value">22</div><div class="metric-foot"><span class="trend">↑ +12%</span> vs. mes anterior</div></div>
+          <div class="card"><div class="metric-title">Productos simples</div><div class="metric-value">356</div><div class="metric-foot"><span class="trend">↑ +8%</span> productos visibles</div></div>
+          <div class="card"><div class="metric-title">Nuevos este mes</div><div class="metric-value">48</div><div class="metric-foot">8 borradores pendientes</div></div>
+          <div class="card"><div class="metric-title">Última actualización</div><div class="metric-value" style="font-size:28px;">Hoy</div><div class="metric-foot">15:20 · gestor activo</div></div>
+        </div>
+
+        <div class="card segment active" id="section-categories">
+          <div class="section-head">
+            <div>
+              <h5>Categorías</h5>
+              <p>Administra las categorías del catálogo con jerarquía simple y estado operativo.</p>
+            </div>
+            <button class="button">＋ Nueva categoría</button>
+          </div>
+          <div class="controls">
+            <div class="control-left">
+              <input type="search" placeholder="Buscar categoría por código o nombre..." />
+              <select><option>Todas</option><option>Activas</option><option>Inactivas</option></select>
+            </div>
+            <div class="control-right">
+              <button class="chip active">Todas</button>
+              <button class="chip">Activas</button>
+              <button class="chip">Inactivas</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Código</th><th>Nombre</th><th>Productos</th><th>Estado</th><th>Última actualización</th><th>Acciones</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>CAT-001</td><td>Accesorios</td><td>56</td><td><span class="status active-status"><span class="dot"></span>Activa</span></td><td>12 ene 2025, 10:24</td><td>✏️ ⋯</td></tr>
+                <tr><td>CAT-002</td><td>Cumpleaños</td><td>72</td><td><span class="status active-status"><span class="dot"></span>Activa</span></td><td>11 ene 2025, 16:08</td><td>✏️ ⋯</td></tr>
+                <tr><td>CAT-003</td><td>Amor y Amistad</td><td>48</td><td><span class="status active-status"><span class="dot"></span>Activa</span></td><td>09 ene 2025, 09:41</td><td>✏️ ⋯</td></tr>
+                <tr><td>CAT-004</td><td>Detalles Especiales</td><td>37</td><td><span class="status archived-status"><span class="dot"></span>Inactiva</span></td><td>05 ene 2025, 14:20</td><td>✏️ ⋯</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div>Mostrando 1–4 de 24 categorías</div>
+            <div class="pager"><select><option>10 por página</option></select><div class="page">‹</div><div class="page current">1</div><div class="page">2</div><div class="page">3</div><div class="page">›</div></div>
+          </div>
+        </div>
+
+        <div class="card segment" id="section-products">
+          <div class="section-head">
+            <div>
+              <h5>Productos simples</h5>
+              <p>Gestión visual del catálogo para SKU, nombre, categoría principal y estado operativo.</p>
+            </div>
+            <button class="button">＋ Nuevo producto</button>
+          </div>
+          <div class="controls">
+            <div class="control-left">
+              <input type="search" placeholder="Buscar producto por SKU o nombre..." />
+              <select><option>Todas las categorías</option><option>Accesorios</option><option>Cumpleaños</option><option>Amor y Amistad</option></select>
+              <select><option>Todos los estados</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th></th><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Estado</th><th>Última actualización</th><th>Acciones</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><div class="product-thumb">🎁</div></td><td>BS-001</td><td>Box Romántico Rosé</td><td>Amor y Amistad</td><td><span class="status active-status"><span class="dot"></span>ACTIVE</span></td><td>Hoy, 14:30</td><td>👁️ ✏️ ⋯</td></tr>
+                <tr><td><div class="product-thumb">🎂</div></td><td>BS-014</td><td>Kit Cumpleaños Pastel</td><td>Cumpleaños</td><td><span class="status draft-status"><span class="dot"></span>DRAFT</span></td><td>Hoy, 11:52</td><td>👁️ ✏️ ⋯</td></tr>
+                <tr><td><div class="product-thumb">💐</div></td><td>BS-029</td><td>Detalle Floral Encanto</td><td>Detalles Especiales</td><td><span class="status active-status"><span class="dot"></span>ACTIVE</span></td><td>Ayer, 18:10</td><td>👁️ ✏️ ⋯</td></tr>
+                <tr><td><div class="product-thumb">💝</div></td><td>BS-045</td><td>Set Sorpresa Deluxe</td><td>Accesorios</td><td><span class="status archived-status"><span class="dot"></span>ARCHIVED</span></td><td>10 ene 2025</td><td>👁️ ✏️ ⋯</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div>Mostrando 1–4 de 68 productos</div>
+            <div class="pager"><select><option>10 por página</option></select><div class="page">‹</div><div class="page current">1</div><div class="page">2</div><div class="page">3</div><div class="page">›</div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="tool-panel">
+        <div class="panel-image">🛍️</div>
+        <h4>Gestiona tu catálogo</h4>
+        <p>Organiza categorías y productos desde un flujo simple, visual y adaptable a tu tenant.</p>
+        <div class="quick-link"><span>Crear categoría</span><span>›</span></div>
+        <div class="quick-link"><span>Crear producto</span><span>›</span></div>
+        <div class="quick-link"><span>Revisar borradores</span><span>›</span></div>
+        <div class="quick-link"><span>Ver catálogo</span><span>›</span></div>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<script>
+  const links = document.querySelectorAll('.nav a');
+  const sections = {
+    categories: document.getElementById('section-categories'),
+    products: document.getElementById('section-products')
+  };
+  links.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      links.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const key = link.dataset.section;
+      Object.values(sections).forEach(s => s.classList.remove('active'));
+      sections[key].classList.add('active');
+    });
+  });
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+</script>
+</body>
+</html>
